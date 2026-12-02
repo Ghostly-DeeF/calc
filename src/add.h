@@ -8,14 +8,14 @@
 /**
  * @brief Складывает два целых числа.
  *
- * @param a Первое слагаемое.
- * @param b Второе слагаемое.
- * @return Сумма @p a и @p b.
+ * @param first Первое слагаемое.
+ * @param second Второе слагаемое.
+ * @return Сумма @p first и @p second.
  *
  * @code
  * add(2, 3); // 5
  * @endcode
  */
-inline int add(int a, int b) {
+inline int add(int first, int second) {
     return a + b;
 }
