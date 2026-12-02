@@ -1,6 +1,14 @@
 /**
  * @file add.h
- * @brief Арифметическая операция сложения.
+
+ * @author Ghostly-DeeF (moleg200@yandex.ru)
+ * @brief Файл содержит описание функции add
+ * @version 0.1.0
+ * @date 2026-12-03
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ * Файл содержит описание функции add, которая складывает 2 числа.
  */
 
 #pragma once
