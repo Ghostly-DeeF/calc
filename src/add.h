@@ -1,5 +1,5 @@
 #pragma once
 
-inline int add(int a, int b) {
+inline int add(int first, int second) {
     return a + b;
 }
