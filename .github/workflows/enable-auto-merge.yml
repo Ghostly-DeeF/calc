@@ -7,13 +7,40 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   enable-auto-merge:
     runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 20
     steps:
-      - name: Enable auto-merge for PR
-        run: gh pr merge --auto --merge "$PR_URL"
+      - name: Enable auto-merge, wait for the merge and trigger docs
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          state=$(gh pr view "$PR_URL" --json state --jq .state)
+          if [ "$state" = "OPEN" ]; then
+            gh pr merge --auto --merge "$PR_URL" || \
+              echo "auto-merge is already enabled or could not be enabled"
+          fi
+
+          for _ in $(seq 1 60); do
+            state=$(gh pr view "$PR_URL" --json state --jq .state)
+            if [ "$state" = "MERGED" ]; then
+              gh workflow run main.yml --ref main --repo "$GITHUB_REPOSITORY"
+              exit 0
+            fi
+            if [ "$state" = "CLOSED" ]; then
+              echo "PR closed without merge; docs were not triggered."
+              exit 0
+            fi
+            sleep 15
+          done
+
+          echo "Timed out waiting for the merge; docs were not triggered."
